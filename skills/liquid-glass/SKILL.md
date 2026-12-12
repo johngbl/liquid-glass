@@ -2,12 +2,12 @@
 name: liquid-glass
 description: >-
   Build Apple-style Liquid Glass UIs using verified shadcn component registries
-  (@glasscn-app, @liquikit, @einui, @glasscn, bilalgursen/liquid-glass) for React
-  or native shadcn ports (shadcn-svelte, SolidUI, shadcn-vue) paired with
-  Tailwind v4 CSS and SVG feDisplacementMap tokens. Use whenever the user asks for
-  Liquid Glass, Apple Tahoe/iOS 26 glass, progressive blur headers/docks, frosted
-  cards, refractive docks, glassmorphism dashboards, or vidro liquido aesthetics —
-  even if they do not name a registry. Skip for flat, brutalist, or solid opaque UIs.
+  (@glasscn-app, @liquikit, @einui, @glasscn, bilalgursen/liquid-glass) for React,
+  native shadcn ports (shadcn-svelte, SolidUI, shadcn-vue), or pure CSS/Tailwind v4
+  with SVG feDisplacementMap tokens. Use whenever the user asks for Liquid Glass,
+  Apple Tahoe/iOS 26 glass, progressive blur headers/docks, frosted cards,
+  refractive docks, glassmorphism dashboards, or vidro liquido aesthetics — even
+  if they do not name a registry. Skip for flat, brutalist, or solid opaque UIs.
 license: MIT
 ---
 
@@ -28,9 +28,9 @@ Detect the project framework (`package.json`, `components.json`) before writing 
     ```
   - Swap `theme-system` (adaptive Light/Dark) for `theme-graphite`, `theme-midnight`, `theme-dusk`, `theme-ocean`, `theme-mint`, `theme-sand`, `theme-rose`, `theme-sage`, `theme-amber`, `theme-lavender`, `theme-cherry`, or `theme-lagoon` to match the brief. Place `<ScrollEdge edge="top" />` / `<ScrollEdge edge="bottom" />` inside scrolling regions under floating bars (`dock`, `toolbar`, `navigation-bar`) for automatic Apple progressive blur. Use `@glasscn-app/dashboard-01`, `analytics-01`, `settings-01`, `auth-01`, or `chat-01` as full-screen starting blocks.
   - Defer shadcn component composition rules (`DialogTitle`, `AvatarFallback`, `gap-*`, semantic tokens) to the `shadcn` skill if installed.
-- **Svelte 5 (`shadcn-svelte`), SolidJS (`SolidUI`), Vue (`shadcn-vue`), or Plain HTML + Tailwind v4:**
-  - Install accessible primitives from the framework's native shadcn port (`shadcn-svelte`, `SolidUI`, or `shadcn-vue`) first — do **not** install React registry files into non-React projects.
-  - Apply the Tailwind v4 CSS/OKLCH token & optional SVG refraction layer in Section 4 directly in global CSS (`app.css`) and pass material/liquid classes to native components.
+- **Svelte 5 (`shadcn-svelte`), SolidJS (`SolidUI`), Vue (`shadcn-vue`), or Pure CSS / Plain HTML:**
+  - In framework projects, install accessible primitives from the native port (`shadcn-svelte`, `SolidUI`, or `shadcn-vue`) first — never copy React registry TSX into non-React apps.
+  - In **all** non-React stacks (including zero-dependency HTML + pure CSS without Tailwind), use the portable `.glass-surface` / `.glass-liquid-control` CSS variables, progressive-blur stack, and optional SVG filter in Section 4 directly inside global CSS (`style.css` or `app.css`).
 
 ## 2. Verified Fallback & Optical Refraction Catalog
 
@@ -49,60 +49,63 @@ Keep namespaces distinct in `components.json` (`@glasscn-app` vs `@glasscn`).
 
 ## 3. Visual Architecture & Material Discipline
 
-- **Living ground is mandatory:** Glass only looks like glass when light, imagery, or subtle motion passes behind it. Always place `<Aurora />`, `<Backdrop />`, photography/media with a scrim, or layered ambient radial gradients beneath glass surfaces — avoid flat featureless canvases.
+- **Living ground is mandatory:** Glass only looks like glass when light, imagery, or subtle motion passes behind it. Always place `<Aurora />`, `<Backdrop />`, photography/media with a subtle scrim, or layered ambient radial gradients beneath glass surfaces — avoid flat featureless canvases.
 - **Two-layer Apple HIG rule (Controls vs. Content):**
-  - *Floating navigation & control layer (`glass-liquid`, `glass-liquid-clear`, capsules):* Reserve true Liquid Glass for floating chrome — docks, tab bars, toolbars, segmented controls, popovers, sheets, dialogs, media controls. Keep `regular` vs `clear` consistent per tier, and inside `liquid` containers use crisp fills (`fill`, `fill-strong`) — never stack glass inside glass controls.
+  - *Floating navigation & control layer (`glass-liquid`, `glass-liquid-clear`, capsules):* Reserve true Liquid Glass for floating chrome — docks, tab bars, toolbars, segmented controls, popovers, sheets, dialogs, media controls. Keep `regular` vs `clear` consistent per tier, dim bright backgrounds under `clear` controls, and inside `liquid` containers use crisp fills (`fill`, `fill-strong`) — never stack glass inside glass controls.
   - *Content layer (`glass`, `glass-subtle`, solid fills):* Keep large cards/panes subtle and keep scrollable list items, table rows, and long-form reading surfaces crisp and non-glass so legibility stays sharp.
-- **Progressive Scroll-Edge Blur:** Where scrollable content slides beneath sticky headers or floating docks, dissolve edges with progressive blur (`<ScrollEdge />` in React, or stepped CSS blur strips below) instead of sharp hard borders or single-layer masked blur.
-- **Brief-driven theme (Light or Dark):** Match the requested mood instead of defaulting blindly to dark mode. Keep Light mode clean with soft tinted whites and subtle shadows; keep Dark mode legible with smoked obsidian/graphite surfaces (`--glass-opacity-strong` over busy backdrops).
-- **Concentricity, morphing & `frontend-design`:** Keep nested corner radii strictly concentric (`innerRadius = outerRadius - padding`, or pill capsules), add hairline `1px` borders with directional top inner specular highlights, gentle spring lift/morph on interaction (`prefers-reduced-motion` safe), `tracking-tight` headings, and `tabular-nums` metrics.
+- **Progressive Scroll-Edge Blur:** Where scrollable content slides beneath sticky headers or floating docks, dissolve edges with progressive blur (`<ScrollEdge />` in React, or stepped CSS blur strips below) and reserve bottom/top scroll padding (`--dock-inset` or safe clearance) so docks never cover final items.
+- **Brief-driven theme (Light or Dark):** Match the requested mood instead of defaulting blindly to dark mode. Keep Light mode airy with tinted whites, soft edge shadows, and readable dark ink; keep Dark mode legible with smoked obsidian/graphite surfaces (`--glass-opacity-strong` over busy gradients).
+- **Concentricity, morphing & `frontend-design`:** Plan palette/type before coding (respecting `frontend-design`), keep nested corner radii concentric (`innerRadius = outerRadius - padding`, or pill capsules), add `1px` hairline borders with top inner specular highlights, gentle spring lift/morph (`prefers-reduced-motion` safe), `tracking-tight` headings, and `tabular-nums` metrics.
 
-## 4. Non-React Tailwind v4 & CSS/SVG Refraction Recipe
+## 4. Portable CSS (Pure CSS & Tailwind v4), Progressive Blur & SVG Refraction
 
-Use this portable Tailwind v4 CSS foundation for Svelte, Solid, Vue, or plain HTML (adapting Light/Dark tokens via `.dark` or `prefers-color-scheme`):
+Works out of the box in **pure CSS** (zero Tailwind required) and inside Tailwind v4 projects alike (toggle Dark mode with `.dark` or `@media (prefers-color-scheme: dark)`):
 
 ```css
 :root {
-  --glass-bg: oklch(0.98 0.004 260 / 58%);
-  --glass-liquid-bg: oklch(0.99 0.004 260 / 68%);
-  --glass-border: oklch(1 0 0 / 55%);
-  --glass-highlight: oklch(1 0 0 / 70%);
+  --glass-bg: oklch(0.98 0.004 260 / 60%);
+  --glass-liquid-bg: oklch(0.99 0.004 260 / 72%);
+  --glass-solid-fallback: #f4f6fb;
+  --glass-border: oklch(1 0 0 / 58%);
+  --glass-highlight: oklch(1 0 0 / 74%);
   --glass-shadow: oklch(0.2 0.02 260 / 12%);
 }
 .dark {
-  --glass-bg: oklch(0.22 0.008 265 / 48%);
-  --glass-liquid-bg: oklch(0.26 0.01 265 / 58%);
+  --glass-bg: oklch(0.22 0.008 265 / 50%);
+  --glass-liquid-bg: oklch(0.26 0.01 265 / 60%);
+  --glass-solid-fallback: #161920;
   --glass-border: oklch(1 0 0 / 14%);
   --glass-highlight: oklch(1 0 0 / 22%);
   --glass-shadow: oklch(0 0 0 / 42%);
 }
-@utility glass-surface {
-  background: var(--glass-bg);
+.glass-surface, .glass-liquid-control {
   border: 1px solid var(--glass-border);
   box-shadow: 0 10px 30px var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+}
+.glass-surface {
+  background: var(--glass-bg);
   -webkit-backdrop-filter: blur(22px) saturate(180%);
   backdrop-filter: blur(22px) saturate(180%);
 }
-@utility glass-liquid-control {
+.glass-liquid-control {
   background: var(--glass-liquid-bg);
-  border: 1px solid var(--glass-border);
   box-shadow: 0 14px 36px var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
   backdrop-filter: blur(18px) saturate(160%);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass-surface, .glass-liquid-control { background: var(--background, #14161c); }
+  .glass-surface, .glass-liquid-control { background: var(--background, var(--glass-solid-fallback)); }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .glass-surface, .glass-liquid-control { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--card, #181b22); }
+  .glass-surface, .glass-liquid-control { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--card, var(--glass-solid-fallback)); }
 }
 ```
 
-- **Progressive Blur (non-React CSS):** A single masked `backdrop-filter: blur(20px)` causes text ghosting. Instead, place a `pointer-events: none` sticky overlay (`height: ~64–88px`) with **4–6 stacked absolute layers** stepping blur upward (`1px`, `2px`, `4px`, `8px`, `16px`, `32px`), each paired with a shifted `-webkit-mask-image` / `mask-image: linear-gradient(...)` band fading toward the scroll edge (plus optional subtle base scrim).
-- **Chromium SVG edge refraction (optional):** Define one inline `<filter id="liquid-glass-lens">` using a smooth radial/bevel displacement map (never noisy `<feTurbulence>` across text) + `<feDisplacementMap scale="16" xChannelSelector="R" yChannelSelector="G" />` and apply `[backdrop-filter:url(#liquid-glass-lens)_blur(10px)_saturate(170%)]` only on Chromium when `CSS.supports("backdrop-filter", "url(#x)")` renders cleanly, preserving smooth CSS blur on Safari and Firefox.
+- **Progressive Blur (pure CSS / non-React):** A single masked `backdrop-filter: blur(20px)` causes text ghosting. Instead, place a `pointer-events: none` sticky edge container (`height: 64px–88px`) holding **4–6 `position: absolute; inset: 0` child strips** stepping blur upward (`1px`, `2px`, `4px`, `8px`, `16px`, `32px`), each with a shifted `-webkit-mask-image` / `mask-image: linear-gradient(...)` window fading cleanly toward the scrolling content (plus optional subtle fade scrim).
+- **Chromium SVG edge refraction (optional):** Define one inline `<filter id="liquid-glass-lens">` using a smooth radial/bevel displacement map (never noisy `<feTurbulence>` across text) + `<feDisplacementMap scale="16" xChannelSelector="R" yChannelSelector="G" />` and apply `backdrop-filter: url(#liquid-glass-lens) blur(10px) saturate(170%)` (or `[backdrop-filter:...]` in Tailwind) only on Chromium when `CSS.supports("backdrop-filter", "url(#x)")` renders cleanly, preserving smooth CSS blur on Safari and Firefox.
 
 ## 5. Performance, Accessibility & Verification
 
 - **GPU budget:** Keep active `backdrop-filter`, WebGL, or SVG displacement lenses to roughly 3–5 primary surfaces per viewport (and <= 4–6 strips per progressive-blur edge); never put refractive WebGL or per-row `backdrop-blur` inside long lists or table rows.
 - **Accessibility floor:** Ensure `pointer-events: none` on progressive-blur overlays so clicks pass through, check WCAG AA contrast over bright media (scrim or `glass-strong`), and honor `prefers-reduced-motion`, `prefers-reduced-transparency`, `prefers-contrast: more`, and `forced-colors`.
-- **Verify before claiming done:** Run typecheck/build (`exit 0`) and visually inspect the rendered app in a real browser (desktop + mobile, active Light/Dark modes) so refraction, contrast, and controls are confirmed live.
+- **Visual self-critique before done:** Run build/typecheck (`exit 0`), then render and inspect the live UI across desktop + mobile viewports and active Light/Dark modes (using a browser screenshot tool when available). Explicitly check and fix: legible ink over bright blobs, visible ambient ground behind glass, safe dock clearance, non-muddy controls, and crisp responsive spacing.
