@@ -2,7 +2,7 @@
 
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-> **Self-contained `SKILL.md` for Apple-style Liquid Glass UIs across React (`@glasscn-app` + `shadcn` CLI) and Svelte / SolidJS / Vue / Tailwind v4.**
+> **Self-contained `SKILL.md` for Apple-style Liquid Glass & Progressive Blur UIs across React (`@glasscn-app` + `shadcn` CLI) and Svelte / SolidJS / Vue / Tailwind v4.**
 
 ## What This Skill Solves
 

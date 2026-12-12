@@ -5,9 +5,9 @@ description: >-
   (@glasscn-app, @liquikit, @einui, @glasscn, bilalgursen/liquid-glass) for React
   or native shadcn ports (shadcn-svelte, SolidUI, shadcn-vue) paired with
   Tailwind v4 CSS and SVG feDisplacementMap tokens. Use whenever the user asks for
-  Liquid Glass, Apple Tahoe/iOS 26 glass, frosted/translucent glass cards,
-  refractive docks, glassmorphism dashboards, or vidro liquido aesthetics — even
-  if they do not name a registry. Skip for flat, brutalist, or solid opaque UIs.
+  Liquid Glass, Apple Tahoe/iOS 26 glass, progressive blur headers/docks, frosted
+  cards, refractive docks, glassmorphism dashboards, or vidro liquido aesthetics —
+  even if they do not name a registry. Skip for flat, brutalist, or solid opaque UIs.
 license: MIT
 ---
 
@@ -24,9 +24,9 @@ Detect the project framework (`package.json`, `components.json`) before writing 
   - Register `"@glasscn-app": "https://glasscn.app/r/{name}.json"` in `components.json`, then install base + ground + requested components:
     ```bash
     npx shadcn@latest add https://glasscn.app/r/glass-style.json https://glasscn.app/r/glass-effects.json https://glasscn.app/r/theme-system.json
-    npx shadcn@latest add @glasscn-app/aurora @glasscn-app/glass @glasscn-app/card @glasscn-app/button
+    npx shadcn@latest add @glasscn-app/aurora @glasscn-app/glass @glasscn-app/scroll-edge @glasscn-app/card @glasscn-app/button
     ```
-  - Swap `theme-system` (adaptive Light/Dark) for `theme-graphite`, `theme-midnight`, `theme-dusk`, `theme-ocean`, `theme-mint`, `theme-sand`, `theme-rose`, `theme-sage`, `theme-amber`, `theme-lavender`, `theme-cherry`, or `theme-lagoon` to match the brief. Use `@glasscn-app/dashboard-01`, `analytics-01`, `settings-01`, `auth-01`, or `chat-01` as starting blocks when building full screens.
+  - Swap `theme-system` (adaptive Light/Dark) for `theme-graphite`, `theme-midnight`, `theme-dusk`, `theme-ocean`, `theme-mint`, `theme-sand`, `theme-rose`, `theme-sage`, `theme-amber`, `theme-lavender`, `theme-cherry`, or `theme-lagoon` to match the brief. Place `<ScrollEdge edge="top" />` / `<ScrollEdge edge="bottom" />` inside scrolling regions under floating bars (`dock`, `toolbar`, `navigation-bar`) for automatic Apple progressive blur. Use `@glasscn-app/dashboard-01`, `analytics-01`, `settings-01`, `auth-01`, or `chat-01` as full-screen starting blocks.
   - Defer shadcn component composition rules (`DialogTitle`, `AvatarFallback`, `gap-*`, semantic tokens) to the `shadcn` skill if installed.
 - **Svelte 5 (`shadcn-svelte`), SolidJS (`SolidUI`), Vue (`shadcn-vue`), or Plain HTML + Tailwind v4:**
   - Install accessible primitives from the framework's native shadcn port (`shadcn-svelte`, `SolidUI`, or `shadcn-vue`) first — do **not** install React registry files into non-React projects.
@@ -50,11 +50,12 @@ Keep namespaces distinct in `components.json` (`@glasscn-app` vs `@glasscn`).
 ## 3. Visual Architecture & Material Discipline
 
 - **Living ground is mandatory:** Glass only looks like glass when light, imagery, or subtle motion passes behind it. Always place `<Aurora />`, `<Backdrop />`, photography/media with a scrim, or layered ambient radial gradients beneath glass surfaces — avoid flat featureless canvases.
-- **Two-layer hierarchy (Content vs. Controls):**
-  - *Content layer (`glass`, `glass-subtle`, `glass-strong`):* Cards, tiles, data panes in page flow.
-  - *Floating control layer (`glass-liquid`, `glass-liquid-clear`):* Docks, floating toolbars, segmented controls, popovers, dialogs, media controls. Inside `liquid` containers use crisp solid/tinted fills (`fill`, `fill-strong`) — avoid stacking nested glass inside glass, which muddies contrast and spikes GPU blur cost.
-- **Brief-driven theme (Light or Dark):** Match the requested mood instead of defaulting blindly to dark mode. Keep Light mode clean with soft tinted whites and subtle edge shadows; keep Dark mode legible with smoked obsidian/graphite surfaces (`--glass-opacity-strong` when busy gradients sit behind text).
-- **Polish & pair with `frontend-design`:** Use concentric radii (`surface radius > nested control radius`), hairline `1px` borders with a subtle top inner specular highlight, `tracking-tight` headings, and `tabular-nums` on metrics while honoring the brief's distinct typography and domain identity.
+- **Two-layer Apple HIG rule (Controls vs. Content):**
+  - *Floating navigation & control layer (`glass-liquid`, `glass-liquid-clear`, capsules):* Reserve true Liquid Glass for floating chrome — docks, tab bars, toolbars, segmented controls, popovers, sheets, dialogs, media controls. Keep `regular` vs `clear` consistent per tier, and inside `liquid` containers use crisp fills (`fill`, `fill-strong`) — never stack glass inside glass controls.
+  - *Content layer (`glass`, `glass-subtle`, solid fills):* Keep large cards/panes subtle and keep scrollable list items, table rows, and long-form reading surfaces crisp and non-glass so legibility stays sharp.
+- **Progressive Scroll-Edge Blur:** Where scrollable content slides beneath sticky headers or floating docks, dissolve edges with progressive blur (`<ScrollEdge />` in React, or stepped CSS blur strips below) instead of sharp hard borders or single-layer masked blur.
+- **Brief-driven theme (Light or Dark):** Match the requested mood instead of defaulting blindly to dark mode. Keep Light mode clean with soft tinted whites and subtle shadows; keep Dark mode legible with smoked obsidian/graphite surfaces (`--glass-opacity-strong` over busy backdrops).
+- **Concentricity, morphing & `frontend-design`:** Keep nested corner radii strictly concentric (`innerRadius = outerRadius - padding`, or pill capsules), add hairline `1px` borders with directional top inner specular highlights, gentle spring lift/morph on interaction (`prefers-reduced-motion` safe), `tracking-tight` headings, and `tabular-nums` metrics.
 
 ## 4. Non-React Tailwind v4 & CSS/SVG Refraction Recipe
 
@@ -92,15 +93,16 @@ Use this portable Tailwind v4 CSS foundation for Svelte, Solid, Vue, or plain HT
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass-surface, .glass-liquid-control { background: var(--background, #14161c); }
 }
-@media (prefers-reduced-transparency: reduce) {
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .glass-surface, .glass-liquid-control { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--card, #181b22); }
 }
 ```
 
-For optional **Chromium SVG edge refraction**, define a single inline `<filter id="liquid-glass-lens">` using a smooth radial/bevel displacement map (not noisy `<feTurbulence>` across text) + `<feDisplacementMap scale="16" xChannelSelector="R" yChannelSelector="G" />` and apply `[backdrop-filter:url(#liquid-glass-lens)_blur(10px)_saturate(170%)]` behind `@supports (backdrop-filter: url(#x))` so Safari and Firefox automatically retain the smooth CSS blur above without breaking.
+- **Progressive Blur (non-React CSS):** A single masked `backdrop-filter: blur(20px)` causes text ghosting. Instead, place a `pointer-events: none` sticky overlay (`height: ~64–88px`) with **4–6 stacked absolute layers** stepping blur upward (`1px`, `2px`, `4px`, `8px`, `16px`, `32px`), each paired with a shifted `-webkit-mask-image` / `mask-image: linear-gradient(...)` band fading toward the scroll edge (plus optional subtle base scrim).
+- **Chromium SVG edge refraction (optional):** Define one inline `<filter id="liquid-glass-lens">` using a smooth radial/bevel displacement map (never noisy `<feTurbulence>` across text) + `<feDisplacementMap scale="16" xChannelSelector="R" yChannelSelector="G" />` and apply `[backdrop-filter:url(#liquid-glass-lens)_blur(10px)_saturate(170%)]` only on Chromium when `CSS.supports("backdrop-filter", "url(#x)")` renders cleanly, preserving smooth CSS blur on Safari and Firefox.
 
 ## 5. Performance, Accessibility & Verification
 
-- **GPU budget:** Keep active `backdrop-filter`, WebGL, or SVG displacement lenses to roughly 3–5 primary surfaces per viewport; never put refractive WebGL or per-row `backdrop-blur` inside long lists or data-table rows.
-- **Accessibility floor:** Verify WCAG AA text contrast over bright/animated backdrops (use scrims or higher fill opacity over photos/video) and pause ambient `<Aurora />` / backdrop animations under `prefers-reduced-motion: reduce`.
+- **GPU budget:** Keep active `backdrop-filter`, WebGL, or SVG displacement lenses to roughly 3–5 primary surfaces per viewport (and <= 4–6 strips per progressive-blur edge); never put refractive WebGL or per-row `backdrop-blur` inside long lists or table rows.
+- **Accessibility floor:** Ensure `pointer-events: none` on progressive-blur overlays so clicks pass through, check WCAG AA contrast over bright media (scrim or `glass-strong`), and honor `prefers-reduced-motion`, `prefers-reduced-transparency`, `prefers-contrast: more`, and `forced-colors`.
 - **Verify before claiming done:** Run typecheck/build (`exit 0`) and visually inspect the rendered app in a real browser (desktop + mobile, active Light/Dark modes) so refraction, contrast, and controls are confirmed live.

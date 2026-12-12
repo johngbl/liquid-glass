@@ -53,7 +53,7 @@ jobs:
           BYTE_COUNT=$(wc -c < "$SKILL_PATH")
           echo "$SKILL_PATH size: ${LINE_COUNT} lines, ${BYTE_COUNT} bytes"
           if [ "$LINE_COUNT" -gt 150 ]; then echo "Exceeds 150-line budget"; exit 1; fi
-          if [ "$BYTE_COUNT" -gt 9000 ]; then echo "Exceeds 9000-byte budget"; exit 1; fi
+          if [ "$BYTE_COUNT" -gt 10500 ]; then echo "Exceeds 10500-byte budget"; exit 1; fi
           if grep -qE 'references/|scripts/|templates/' "$SKILL_PATH"; then
             echo "$SKILL_PATH references unbundled external files"
             exit 1
@@ -72,6 +72,9 @@ jobs:
             "backdrop-filter" \
             "prefers-reduced-transparency" \
             "prefers-reduced-motion" \
+            "prefers-contrast" \
+            "progressive blur" \
+            "scroll-edge" \
             "Aurora"; do
             if ! grep -qi "$KEYWORD" "$SKILL_PATH"; then
               echo "MISSING keyword: $KEYWORD"
@@ -79,4 +82,4 @@ jobs:
             fi
           done
           if [ "$MISSING" -gt 0 ]; then exit 1; fi
-          echo "All 10 critical invariants present."
+          echo "All 13 critical invariants present."
