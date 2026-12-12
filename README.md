@@ -2,7 +2,7 @@
 
 ![Version](https://img.shields.io/github/v/release/johngbl/liquid-glass?label=version&color=blue) ![License](https://img.shields.io/badge/license-MIT-green) [![Integrity Gate](https://github.com/johngbl/liquid-glass/actions/workflows/evals.yml/badge.svg)](https://github.com/johngbl/liquid-glass/actions/workflows/evals.yml) [![skills.sh](https://img.shields.io/badge/skills.sh-johngbl%2Fliquid--glass-black)](https://skills.sh/johngbl/liquid-glass)
 
-> **Self-contained `SKILL.md` (`111` lines) for Apple-style Liquid Glass & Progressive Blur UIs across React (`@glasscn-app` + verified registries), Svelte 5 / SolidJS / Vue ports, and pure CSS / Tailwind v4.**
+> **Self-contained `SKILL.md` for Apple-style Liquid Glass & Progressive Blur UIs across React, Svelte 5 / SolidJS / Vue, and pure CSS / Tailwind v4 — local-first with zero unprompted external installs.**
 > Works with Antigravity, OpenCode, Claude Code, Codex, Cursor, and any `agentskills.io`-compatible harness via [skills.sh](https://skills.sh).
 
 ---
@@ -13,8 +13,8 @@ AI-generated "glassmorphism" typically fails in predictable ways: flat muddy gra
 
 `liquid-glass` prevents those failures with five tight, verifiable sections:
 
-1. **Pulls verified registry primitives first in React (`@glasscn-app` default):** installs real components via `npx` / `bunx` / `pnpm dlx shadcn@latest`, with opt-in optical-refraction fallbacks (`@liquikit`, `@einui`, `@glasscn`, `@website-glass`, `bilalgursen/liquid-glass`, `ObaidQatan`, `rdev`, `21st.dev`).
-2. **Routes cleanly to non-React stacks & zero-dependency HTML/CSS:** uses native shadcn ports (`shadcn-svelte`, `SolidUI`, `shadcn-vue`) in framework projects and ships drop-in OKLCH CSS tokens (`.glass-surface` / `.glass-liquid-control`) usable in pure CSS or Tailwind v4 alike.
+1. **Works local-first with zero unprompted third-party downloads:** reuses existing project components and self-contained OKLCH/CSS tokens by default; community registries (`@glasscn-app`, `@liquikit`, `@einui`, `@glasscn`) are opt-in only when already configured or explicitly requested by the user, with static code inspection before use.
+2. **Supports Svelte 5 (`shadcn-svelte`), SolidJS (`SolidUI`), Vue (`shadcn-vue`), and pure CSS / HTML:** keeps native framework primitives clean and ships drop-in `.glass-surface` / `.glass-liquid-control` tokens usable with zero React or Node dependencies.
 3. **Enforces two-layer Apple HIG & neutral-stage discipline:** separates translucent floating chrome (`dock`, `toolbar`, `tabViewBottomAccessory`-style stacked controls) from crisp non-glass content lists and borderless sidebar groups, while preserving neutral color-grading stages in photo/media editors.
 4. **Solves Progressive Blur & SVG edge refraction properly:** replaces ghost-prone single masks with 4–6 stepped blur strips (`pointer-events: none`) across scrolled lists **and** panned/zoomed media viewports, paired with smooth radial/bevel SVG `feDisplacementMap` lenses (Chromium-only, never noisy `<feTurbulence>`).
 5. **Protects performance, accessibility & visual fidelity:** caps active blur/lens surfaces (`3–5` primary surfaces/viewport), enforces WCAG AA contrast over bright media, includes `@supports not` + `prefers-reduced-transparency` / `prefers-contrast: more` / `prefers-reduced-motion` / `forced-colors` fallbacks, and requires desktop + mobile Light/Dark visual verification.
@@ -27,7 +27,7 @@ AI-generated "glassmorphism" typically fails in predictable ways: flat muddy gra
 liquid-glass/
 ├── skills/
 │   └── liquid-glass/
-│       └── SKILL.md          <- Complete self-contained skill (~10 KB, 111 lines)
+│       └── SKILL.md          <- Complete self-contained skill (~9 KB, 103 lines)
 ├── README.md
 ├── LICENSE
 ├── .gitignore
@@ -45,7 +45,7 @@ liquid-glass/
 
 | Stack | Default Path | Optical / Progressive Blur Support |
 | :--- | :--- | :--- |
-| **React / Next.js / Vite** | `@glasscn-app` (`shadcn@latest`) + fallbacks (`@liquikit`, `@einui`, `@glasscn`, `@website-glass`, `bilalgursen/liquid-glass`) | `<ScrollEdge />` + registry themes (`theme-system`, `graphite`, `midnight`, etc.) |
+| **React / Next.js / Vite** | Existing project components + Section 4 tokens (or opt-in `@glasscn-app` / `@liquikit` / `@einui` / `@glasscn` if configured) | `<ScrollEdge />` stepped blur + adaptive Light/Dark themes |
 | **Svelte 5 / SolidJS / Vue** | Native primitives (`shadcn-svelte`, `SolidUI`, `shadcn-vue`) + Section 4 CSS | Portable `.glass-surface` / `.glass-liquid-control` + stepped CSS blur strips |
 | **Pure CSS / HTML / SSR / WebView** | Copyable OKLCH CSS variables + classes (zero Tailwind/Node required) | 4–6 strip masked Progressive Blur + Chromium-gated bevel `<feDisplacementMap>` |
 

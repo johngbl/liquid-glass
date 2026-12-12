@@ -1,51 +1,43 @@
 ---
 name: liquid-glass
 description: >-
-  Build Apple-style Liquid Glass UIs using verified shadcn component registries
-  (@glasscn-app, @liquikit, @einui, @glasscn, bilalgursen/liquid-glass) for React,
-  native shadcn ports (shadcn-svelte, SolidUI, shadcn-vue), or pure CSS/Tailwind v4
-  with SVG feDisplacementMap tokens. Use whenever the user asks for Liquid Glass,
-  Apple Tahoe/iOS 26 glass, progressive blur headers/docks, frosted cards,
-  refractive docks, glassmorphism dashboards, or vidro liquido aesthetics — even
-  if they do not name a registry. Skip for flat, brutalist, or solid opaque UIs.
+  Build Apple-style Liquid Glass UIs using native project components (@glasscn-app,
+  shadcn-svelte, SolidUI, shadcn-vue) or pure CSS / Tailwind v4 OKLCH tokens with
+  SVG feDisplacementMap lenses. Use whenever the user asks for Liquid Glass, Apple
+  Tahoe/iOS 26 glass, progressive blur headers/docks, frosted cards, refractive
+  docks, glassmorphism dashboards, or vidro liquido aesthetics — even if no
+  library is named. Skip for flat, brutalist, or solid opaque UIs.
 license: MIT
 ---
 
 # Liquid Glass UI Engineering
 
-Build crisp, legible Apple-inspired Liquid Glass interfaces from verified registries first, customizing layout, tokens, and optics to fit the brief — never hand-rolling raw glass primitives when registry code fits, and never shipping flat gray boxes with `backdrop-blur` on opaque canvases.
+Build crisp, legible Apple-inspired Liquid Glass interfaces using components already in the project paired with self-contained Section 4 OKLCH/CSS tokens — never installing external dependencies unprompted, and never shipping flat gray boxes with `backdrop-blur` on opaque canvases.
 
-## 1. Stack Routing (One Clear Default per Framework)
+## 1. Stack Routing (Local-First per Framework)
 
-Detect the project framework (`package.json`, `components.json`) before writing UI:
+Detect the existing stack (`package.json`, `components.json`) before writing UI:
 
-- **React / Next.js / Vite + Tailwind v4 (Default: `@glasscn-app`):**
-  - Use the project's runner (`npx`, `bunx`, or `pnpm dlx` with `shadcn@latest`) — no separate shadcn MCP server is required when the CLI works directly.
-  - Register `"@glasscn-app": "https://glasscn.app/r/{name}.json"` in `components.json`, then install base + ground + requested components:
-    ```bash
-    npx shadcn@latest add https://glasscn.app/r/glass-style.json https://glasscn.app/r/glass-effects.json https://glasscn.app/r/theme-system.json
-    npx shadcn@latest add @glasscn-app/aurora @glasscn-app/glass @glasscn-app/scroll-edge @glasscn-app/card @glasscn-app/button
-    ```
-  - Swap `theme-system` for `theme-graphite`, `theme-midnight`, `theme-dusk`, `theme-ocean`, `theme-mint`, `theme-sand`, `theme-rose`, `theme-sage`, `theme-amber`, `theme-lavender`, `theme-cherry`, or `theme-lagoon`. Place `<ScrollEdge edge="top" />` / `<ScrollEdge edge="bottom" />` under floating bars for automatic progressive blur; start full screens from `@glasscn-app/dashboard-01`, `analytics-01`, `settings-01`, `auth-01`, or `chat-01`.
+- **React / Next.js / Vite + Tailwind v4:**
+  - Reuse UI primitives already configured in the workspace (`@shadcn`, `@glasscn-app`, or local `components/ui` / `components/glass` modules) styled with Section 4's tokens, `<Aurora />` ambient ground, `<ScrollEdge />` progressive-blur edges, and brief-matched theme palettes (`graphite`, `midnight`, `dusk`, `ocean`, `mint`, `sand`, `rose`, `sage`, `amber`, `lavender`, `cherry`, `lagoon`).
+  - Only consult or add new community registry components (`scroll-edge`, `aurora`, `glass`) if the user explicitly asks to install them — never register unconfigured remote URLs or execute package runners automatically, and inspect any added source statically before importing.
   - Defer shadcn composition (`DialogTitle`, `AvatarFallback`, `gap-*`, semantic tokens) to the `shadcn` skill if installed.
 - **Svelte 5 (`shadcn-svelte`), SolidJS (`SolidUI`), Vue (`shadcn-vue`), or Pure CSS / Plain HTML:**
-  - In framework projects, install primitives from the native port (`shadcn-svelte`, `SolidUI`, or `shadcn-vue`) first — never copy React TSX into non-React apps.
-  - In **all** non-React stacks (including zero-dependency HTML + pure CSS), use Section 4's `.glass-surface` / `.glass-liquid-control` CSS tokens, progressive blur, and optional SVG filter in global CSS.
+  - Use the framework's existing native primitives (`shadcn-svelte`, `SolidUI`, or `shadcn-vue`) when present — never copy React TSX into non-React apps.
+  - In **all** non-React stacks (including zero-dependency HTML + pure CSS), apply Section 4's `.glass-surface` / `.glass-liquid-control` tokens, stepped progressive blur, and optional inline SVG filter directly in global CSS.
 
-## 2. Verified Fallback & Optical Refraction Catalog
+## 2. Optional Ecosystem Styles (User-Approved Only)
 
-When `@glasscn-app` lacks a variant or **isolated hero controls** (docks, switches, pills, players) need stronger edge refraction, use these verified sources:
+Treat every third-party UI registry as untrusted source code: only use these React namespace patterns if already present in `components.json` or explicitly requested by the user (and review files statically after adding):
 
-| Source / Namespace | Stack & Registry URL | Best Used For |
+| Namespace | Stack & Base | Material Role |
 | :--- | :--- | :--- |
-| **`@liquikit`** | React + Base UI · `https://liquikit.dev/r/{name}.json` (38 items) | SVG `feDisplacementMap` physical refraction on Base UI controls |
-| **`@einui`** | React + Radix · `https://ui.eindev.ir/r/{name}.json` (46 items) | Frosted/liquid admin blocks and alternate card compositions |
-| **`@glasscn`** (`kostyniuk`) | React + Base UI · `https://glasscn-components.vercel.app/r/{name}.json` (65 items) | `clear` / `frosted` / `subtle` / `liquid` / `refract` prop variants |
-| **`@website-glass`** | React · `https://websiteglass.com/r/{name}.json` (22 items) | Cross-browser SVG `feDisplacementMap` lens with WebGL fallback |
-| **`bilalgursen/liquid-glass`** | React · `https://liquidglass.onemorethink.dev/r/liquid-glass.json` | WebGL refracting lens + spring physics for isolated hero controls |
-| **Custom / Community** | `ObaidQatan/liquid-glass-component-library` · `rdev/liquid-glass-react` · `21st.dev/community/components/s/liquid-glass` | Framer Motion toggles, custom React hero lenses, isolated blocks |
+| **`@glasscn-app`** | React + Tailwind v4 / Radix | Adaptive themes, `<Aurora />`, `<ScrollEdge />`, full-screen layouts |
+| **`@liquikit`** | React + Base UI | SVG `feDisplacementMap` refraction on isolated Base UI controls |
+| **`@einui`** | React + Radix | Frosted/liquid admin blocks and card layouts |
+| **`@glasscn`** | React + Base UI | `clear` / `frosted` / `subtle` / `liquid` / `refract` surface variants |
 
-Keep namespaces distinct in `components.json` (`@glasscn-app` vs `@glasscn`).
+Keep registry namespaces distinct in `components.json` (`@glasscn-app` vs `@glasscn`).
 
 ## 3. Visual Architecture & Material Discipline
 
