@@ -1,0 +1,13 @@
+# Liquid Glass Skill Repository
+AGENTS.md
+CLAUDE.md
+.tmp/
+.DS_Store
+Thumbs.db
+desktop.ini
+node_modules/
+.env
+.env.*
+dist/
+build/
+out/

@@ -1,0 +1,82 @@
+name: Integrity Gate
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'skills/liquid-glass/SKILL.md'
+      - '.github/workflows/evals.yml'
+      - 'README.md'
+  pull_request:
+    paths:
+      - 'skills/liquid-glass/SKILL.md'
+      - '.github/workflows/evals.yml'
+      - 'README.md'
+  workflow_dispatch:
+
+env:
+  SKILL_PATH: skills/liquid-glass/SKILL.md
+
+jobs:
+  structural-integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify SKILL.md structure and agentskills.io compliance
+        run: |
+          EXPECTED_SECTIONS=5
+          ACTUAL_SECTIONS=$(grep -cE '^## [1-5]\. ' "$SKILL_PATH")
+          if [ "$ACTUAL_SECTIONS" -ne "$EXPECTED_SECTIONS" ]; then
+            echo "$SKILL_PATH must have exactly $EXPECTED_SECTIONS numbered sections, found $ACTUAL_SECTIONS"
+            exit 1
+          fi
+          FRONTMATTER=$(awk 'NR==1 && /^---$/ {fm=1; next} fm && /^---$/ {exit} fm {print}' "$SKILL_PATH")
+          if [ -z "$FRONTMATTER" ]; then echo "No frontmatter block found"; exit 1; fi
+          echo "$FRONTMATTER" | grep -q '^name: liquid-glass' || { echo "Missing or wrong name"; exit 1; }
+          echo "$FRONTMATTER" | grep -q '^description:' || { echo "Missing description"; exit 1; }
+          echo "$FRONTMATTER" | grep -q '^license: MIT' || { echo "Missing license"; exit 1; }
+          if echo "$FRONTMATTER" | grep -q '^triggers:'; then echo "Non-standard triggers:"; exit 1; fi
+          DESC_TEXT=$(echo "$FRONTMATTER" | awk '/^description:/{f=1;next} /^[a-zA-Z0-9_-]+:/{f=0} f{printf "%s ", $0}' | sed 's/ *$//')
+          DESC_LEN=${#DESC_TEXT}
+          if [ "$DESC_LEN" -gt 1024 ]; then echo "Description exceeds 1024 chars ($DESC_LEN)"; exit 1; fi
+          if echo "$DESC_TEXT" | grep -qE '[<>]'; then echo "Description contains angle brackets (< or >)"; exit 1; fi
+          PARENT_DIR=$(basename "$(dirname "$SKILL_PATH")")
+          if [ "$PARENT_DIR" != "liquid-glass" ]; then echo "Wrong parent dir: $PARENT_DIR"; exit 1; fi
+          if grep -qE '[A-Za-z0-9._-]\\[A-Za-z0-9._-]' "$SKILL_PATH"; then echo "Backslash paths found"; exit 1; fi
+          echo "Frontmatter and directory layout valid (description: ${DESC_LEN} chars)."
+
+      - name: Verify budget and self-containment
+        run: |
+          LINE_COUNT=$(wc -l < "$SKILL_PATH")
+          BYTE_COUNT=$(wc -c < "$SKILL_PATH")
+          echo "$SKILL_PATH size: ${LINE_COUNT} lines, ${BYTE_COUNT} bytes"
+          if [ "$LINE_COUNT" -gt 150 ]; then echo "Exceeds 150-line budget"; exit 1; fi
+          if [ "$BYTE_COUNT" -gt 9000 ]; then echo "Exceeds 9000-byte budget"; exit 1; fi
+          if grep -qE 'references/|scripts/|templates/' "$SKILL_PATH"; then
+            echo "$SKILL_PATH references unbundled external files"
+            exit 1
+          fi
+
+      - name: Verify critical invariants
+        run: |
+          MISSING=0
+          for KEYWORD in \
+            "@glasscn-app" \
+            "@liquikit" \
+            "@einui" \
+            "shadcn-svelte" \
+            "SolidUI" \
+            "feDisplacementMap" \
+            "backdrop-filter" \
+            "prefers-reduced-transparency" \
+            "prefers-reduced-motion" \
+            "Aurora"; do
+            if ! grep -qi "$KEYWORD" "$SKILL_PATH"; then
+              echo "MISSING keyword: $KEYWORD"
+              MISSING=$((MISSING + 1))
+            fi
+          done
+          if [ "$MISSING" -gt 0 ]; then exit 1; fi
+          echo "All 10 critical invariants present."
